@@ -39,7 +39,7 @@ export default async function SuggestAlternative({ params, searchParams }: {
   const rooms = await equivalentRooms(source, dayBounds(day));
   const options = rooms.map((room) => ({
     room: room.name,
-    options: openingSlots(day, duration, room.occupied, now)
+    options: openingSlots(room.slug, day, duration, room.occupied, now)
       .filter(({ time, available }) => available && (day.toString() !== originalDay.toString() || room.slug !== source.roomSlug || time !== sourceTime))
       .map(({ time }) => ({
         label: `${time} · ${room.name}`,

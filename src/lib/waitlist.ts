@@ -15,10 +15,10 @@ export type WaitlistEntry = {
   expiresAt: Date | null;
 };
 
-export function waitlistInterval(date: string, time: string, duration: string) {
+export function waitlistInterval(room: string, date: string, time: string, duration: string) {
   const day = parseDate(date);
   const minutes = durations.find((value) => String(value) === duration);
-  return day && minutes ? requestInterval(day, time, minutes) : null;
+  return day && minutes ? requestInterval(room, day, time, minutes) : null;
 }
 
 export async function memberWaitlist(user: string) {

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Armchair, ChevronLeft, ChevronRight, DoorOpen, Layers, Monitor, Users } from "lucide-react";
+import { Armchair, ChevronDown, ChevronLeft, ChevronRight, Clock3, DoorOpen, Layers, Monitor, Users } from "lucide-react";
 import type { Temporal } from "@js-temporal/polyfill";
 import { approvedIntervals, listRooms } from "@/lib/bookings";
 import { currentMember } from "@/lib/member";
 import { workspace } from "@/lib/workspace";
 import {
-  dayBounds, durations, hourLabel, openingSlots, parseDate, requestInterval, withinBookingWindow,
-  workspaceDate, workspaceHoursLabel,
+  dayBounds, durations, hourLabel, openingSlots, parseDate, requestInterval, roomHours, withinBookingWindow,
+  workspaceDate,
 } from "@/lib/schedule";
 import { RequestForm } from "@/components/booking-forms";
 
@@ -46,6 +46,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   const day = requested && requested.dayOfWeek <= 5 && withinBookingWindow(requested, now)
     ? requested
     : nextWorkday;
+  const { opens, closes } = roomHours(room.slug, day.dayOfWeek);
   const duration = durations.find((value) => String(value) === query.duration) ?? 60;
   const monday = day.subtract({ days: day.dayOfWeek - 1 });
   const dates = Array.from({ length: 7 }, (_, index) => monday.add({ days: index }));
@@ -58,7 +59,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   });
   const week = dates.map((date) => {
     const bookable = date.dayOfWeek <= 5 && withinBookingWindow(date, now);
-    const slots = bookable ? openingSlots(date, duration, reserved, now) : [];
+    const slots = bookable ? openingSlots(room.slug, date, duration, reserved, now) : [];
     return { date, bookable, slots, count: slots.filter(({ available }) => available).length };
   });
   const { slots, count } = week[day.dayOfWeek - 1];
@@ -77,12 +78,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
       <div className="page-heading booking-heading">
         <div>
           <h1>Book a room</h1>
-          <p>Choose a room and reserve an available time.</p>
-        </div>
-        <div className="opening-hours">
-          <span>Opening hours</span>
-          <strong>Mon–Fri, {workspaceHoursLabel}</strong>
-          <small>{workspace.timeZoneLabel}</small>
+          <p>{workspace.timeZoneLabel}</p>
         </div>
       </div>
 
@@ -94,12 +90,18 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
           </div>
           <form action="/" className="room-filter">
             <label htmlFor="capacity-filter">Minimum capacity</label>
+            <input type="hidden" name="room" value={room.slug} />
+            <input type="hidden" name="date" value={day.toString()} />
+            <input type="hidden" name="duration" value={duration} />
             <div>
-              <select id="capacity-filter" name="seats" defaultValue={seats}>
-                <option value="">Any capacity</option>
-                {[4, 6, 10].map((value) => <option key={value} value={value}>{value}+ seats</option>)}
-              </select>
-              <button className="button secondary small">Apply</button>
+              <div className="capacity-select">
+                <select id="capacity-filter" name="seats" key={seats} defaultValue={seats}>
+                  <option value="">Any capacity</option>
+                  {[4, 6, 10].map((value) => <option key={value} value={value}>{value}+ seats</option>)}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </div>
+              <button className="button secondary small" type="submit">Apply</button>
             </div>
           </form>
           <ul className="room-list">
@@ -193,7 +195,13 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
             </ul>
 
             <div className="slots-heading">
-              <h3>Start time</h3>
+              <div>
+                <h3>Start time</h3>
+                <p className="room-hours">
+                  <Clock3 size={14} aria-hidden="true" />
+                  <span>{day.toLocaleString("en-GB", { weekday: "long" })} hours · {hourLabel(opens)}–{hourLabel(closes)}</span>
+                </p>
+              </div>
               <ul className="duration-control" aria-label="Booking duration">
                 {durations.map((value) => (
                   <li key={value}>
@@ -241,7 +249,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
               )}
             </div>
             {!count && <p className="availability-note">No times available. Try another date or room.</p>}
-            {slots.some(({ time, available }) => !available && requestInterval(day, time, duration, now)) && (
+            {slots.some(({ time, available }) => !available && requestInterval(room.slug, day, time, duration, now)) && (
               <Link
                 className="text-action calendar-waitlist"
                 href={`/bookings/waitlist?${new URLSearchParams({ room: room.slug, date: day.toString(), duration: String(duration) })}`}

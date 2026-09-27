@@ -36,7 +36,7 @@ export async function addWaitlistEntry(form: FormData) {
 
   if (!parsed.success) redirect("/bookings/waitlist?notice=invalid");
   const { room, date, time, duration, purpose } = parsed.data;
-  const interval = waitlistInterval(date, time, duration);
+  const interval = waitlistInterval(room, date, time, duration);
   if (!interval) redirect("/bookings/waitlist?notice=invalid");
 
   const id = await joinWaitlist({ user: member.id, room, purpose, ...interval });

@@ -7,7 +7,19 @@ const openingMinutes = 9 * 60;
 const closingMinutes = 18 * 60;
 const bookingWindowDays = 30;
 
-export const workspaceHoursLabel = `${hourLabel(openingMinutes)}–${hourLabel(closingMinutes)}`;
+// Monday through Friday, in Bucharest local time.
+export const roomWeekdayHours: Readonly<Record<string, readonly (readonly [number, number])[] | undefined>> = {
+  "the-boardroom": [[11, 14], [9, 18], [10, 16], [9, 17], [10, 14.5]],
+  "the-nook": [[10, 14.5], [9, 17.5], [9.5, 16.5], [10, 18], [9, 15]],
+  "the-studio": [[11.5, 15], [9.5, 18], [9, 17], [10, 15], [9, 16.5]],
+  "project-room": [[10.5, 14.5], [9, 17], [11, 17.5], [9, 18], [10, 15.5]],
+};
+
+export function roomHours(room: string, weekday: number) {
+  const hours = Object.hasOwn(roomWeekdayHours, room) ? roomWeekdayHours[room]?.[weekday - 1] : undefined;
+  return hours ? { opens: hours[0] * 60, closes: hours[1] * 60 }
+    : { opens: openingMinutes, closes: closingMinutes };
+}
 
 export function parseDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -67,13 +79,16 @@ function workInterval(day: Temporal.PlainDate, from: number, until: number, now:
 }
 
 export function requestInterval(
+  room: string,
   day: Temporal.PlainDate,
   time: string,
   duration: Duration,
   now = new Date(),
 ) {
   const from = clockMinutes(time);
-  return from === null ? null : workInterval(day, from, from + duration, now);
+  const { opens, closes } = roomHours(room, day.dayOfWeek);
+  if (from === null || from < opens || from + duration > closes) return null;
+  return workInterval(day, from, from + duration, now);
 }
 
 export function closureInterval(day: Temporal.PlainDate, start: string, end: string, now = new Date()) {
@@ -83,16 +98,18 @@ export function closureInterval(day: Temporal.PlainDate, start: string, end: str
 }
 
 export function openingSlots(
+  room: string,
   day: Temporal.PlainDate,
   duration: Duration,
   reserved: { start: Date; end: Date }[],
   now = new Date(),
 ) {
   const slots = [];
+  const { opens, closes } = roomHours(room, day.dayOfWeek);
 
-  for (let minutes = openingMinutes; minutes + duration <= closingMinutes; minutes += 30) {
+  for (let minutes = opens; minutes + duration <= closes; minutes += 30) {
     const time = hourLabel(minutes);
-    const interval = requestInterval(day, time, duration, now);
+    const interval = workInterval(day, minutes, minutes + duration, now);
     const available = !!interval && !reserved.some(
       ({ start, end }) => start < interval.end && end > interval.start,
     );

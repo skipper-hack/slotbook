@@ -41,7 +41,7 @@ export async function submitRequest(_previous: FormState, data: FormData): Promi
 
   const { room, date, time, duration, purpose } = parsed.data;
   const day = parseDate(date);
-  const interval = day && requestInterval(day, time, duration);
+  const interval = day && requestInterval(room, day, time, duration);
   if (!interval) return { error: "This time is no longer available. Choose another slot." };
 
   const id = await createRequest({ user: member.id, room, purpose, ...interval });

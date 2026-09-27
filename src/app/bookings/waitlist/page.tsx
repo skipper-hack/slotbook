@@ -16,7 +16,7 @@ const notices: Record<string, string> = {
   joined: "You joined the waitlist.",
   withdrawn: "Waitlist entry withdrawn.",
   booked: "Offer accepted. Your booking is confirmed.",
-  invalid: "Choose a future weekday time during workspace hours.",
+  invalid: "Choose a future time during the room’s opening hours.",
   unavailable: "This room may already be available, you may already have the room booked, or you’re already on the waitlist.",
   stale: "This offer is no longer available.",
   overlap: "The room was booked before the offer could be accepted.",

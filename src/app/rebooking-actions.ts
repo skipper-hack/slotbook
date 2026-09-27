@@ -49,8 +49,8 @@ export async function sendAlternative(_previous: RebookingFormState, data: FormD
   if (!source) return { error: "This booking request is no longer available for an alternative." };
   const duration = durations.find((value) => source.end.getTime() - source.start.getTime() === value * 60_000);
   const day = parseDate(choice.data.date);
-  const interval = duration && day && requestInterval(day, choice.data.time, duration);
-  if (!interval) return { error: "Select a future time within the booking window." };
+  const interval = duration && day && requestInterval(choice.data.room, day, choice.data.time, duration);
+  if (!interval) return { error: "Select a future time during the room’s opening hours." };
 
   const result = await proposeAlternative(id.data, admin.id, choice.data.room, interval);
   if (result === "overlap") return { error: "That room is no longer available. Choose another option." };
@@ -92,9 +92,9 @@ export async function submitRecurring(_previous: RebookingFormState, data: FormD
     const date = data.get(`date-${index}`);
     const time = data.get(`time-${index}`);
     const day = typeof date === "string" ? parseDate(date) : null;
-    const interval = day && typeof time === "string" && requestInterval(day, time, duration);
+    const interval = day && typeof time === "string" && requestInterval(room, day, time, duration);
     if (!interval) {
-      return { error: `Occurrence ${index + 1} needs a future weekday and a valid time within the next 30 days.` };
+      return { error: `Occurrence ${index + 1} needs a time during the room’s opening hours in the next 30 days.` };
     }
     slots.push(interval);
   }
@@ -124,8 +124,8 @@ export async function editOccurrence(_previous: RebookingFormState, data: FormDa
   if (!id.success || !choice.success) return { error: "Choose a room, date and time." };
 
   const day = parseDate(choice.data.date);
-  const interval = day && requestInterval(day, choice.data.time, choice.data.duration);
-  if (!interval) return { error: "Choose a future weekday and a valid time within the next 30 days." };
+  const interval = day && requestInterval(choice.data.room, day, choice.data.time, choice.data.duration);
+  if (!interval) return { error: "Choose a time during the room’s opening hours in the next 30 days." };
 
   if (!(await updateRecurringOccurrence(id.data, member.id, choice.data.room, interval))) {
     return { error: "This occurrence is no longer editable or the new time is unavailable." };

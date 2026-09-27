@@ -43,7 +43,7 @@ export default async function RecurringRequests({ searchParams }: { searchParams
         date: day.toString(),
         time,
         label: day.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long" }),
-        interval: requestInterval(day, time, duration, now),
+        interval: requestInterval(room.slug, day, time, duration, now),
       }))
     : [];
   const valid = occurrences.flatMap(({ interval }) => interval ? [interval] : []);

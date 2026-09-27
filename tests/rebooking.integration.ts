@@ -44,7 +44,7 @@ async function fixture() {
 
 test("an alternative rechecks occupancy and can be accepted only by the member who requested it", async () => {
   const { admin, member, other, original, equivalent, small, day, close } = await fixture();
-  const interval = requestInterval(day, "10:00", 60)!;
+  const interval = requestInterval(original, day, "10:00", 60)!;
   try {
     const id = await createRequest({ user: member, room: original, purpose: "Alternative integration test", ...interval });
     assert.ok(id);
@@ -85,7 +85,7 @@ test("an alternative rechecks occupancy and can be accepted only by the member w
 test("recurring request creation leaves no partial series and edits only the chosen occurrence", async () => {
   const { admin, member, other, original, equivalent, day, close } = await fixture();
   const days = weeklyDates(day.toString(), 3);
-  const intervals = days.map((date) => requestInterval(date, "11:00", 60)!);
+  const intervals = days.map((date) => requestInterval(original, date, "11:00", 60)!);
   const blocked = intervals[1];
   try {
     const closure = await db.query<{ id: string }>(
@@ -104,7 +104,7 @@ test("recurring request creation leaves no partial series and edits only the cho
     assert.equal(seriesId, result.series);
     assert.equal(initial.length, 3);
 
-    const change = requestInterval(days[1], "13:00", 30)!;
+    const change = requestInterval(equivalent, days[1], "13:00", 30)!;
     assert.equal(await updateRecurringOccurrence(initial[1].id, other, equivalent, change), false);
     assert.equal(await updateRecurringOccurrence(initial[1].id, member, equivalent, change), true);
     const [[, updated]] = await memberSeries(member);
