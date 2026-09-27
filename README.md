@@ -4,6 +4,10 @@ A room-booking app for Furnir Coworking, a fictional workspace in Bucharest. Mem
 
 ![Room list and availability calendar](docs/room-finder.webp)
 
+### Administrator panel
+
+![Administrator approval queue with pending requests and a scheduling conflict](docs/admin-review.webp)
+
 ## Run locally
 
 Requires Node.js 22.18+ and Docker Compose.

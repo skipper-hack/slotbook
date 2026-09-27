@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { db } from "../../src/lib/database";
+import { createTestPool } from "./database";
 import { workspaceDate } from "../../src/lib/schedule";
+
+const db = createTestPool();
 
 async function register(page: Page, name: string, email: string, returnTo: string) {
   await page.goto(`/auth?mode=register&returnTo=${encodeURIComponent(returnTo)}`);
@@ -43,7 +45,7 @@ test("a member previews and edits a series, then accepts a reviewer’s alternat
     await expect(page.getByText("Available", { exact: true })).toHaveCount(2);
     await page.getByLabel("Meeting purpose").fill(purpose);
     await page.getByRole("button", { name: "Request all occurrences" }).click();
-    await expect(page.getByRole("status")).toContainText("The series was sent for approval.");
+    await expect(page.getByRole("status").filter({ hasText: "The series was sent for approval." })).toBeVisible();
 
     const edits = page.getByRole("link", { name: "Edit occurrence", exact: true });
     await expect(edits).toHaveCount(2);
@@ -51,7 +53,7 @@ test("a member previews and edits a series, then accepts a reviewer’s alternat
     await page.getByRole("combobox", { name: "Start time", exact: true }).selectOption("12:00");
     await expect(page.getByRole("combobox", { name: "Start time", exact: true })).toHaveValue("12:00");
     await page.getByRole("button", { name: "Save occurrence" }).click();
-    await expect(page.getByRole("status")).toContainText("The occurrence was updated.");
+    await expect(page.getByRole("status").filter({ hasText: "The occurrence was updated." })).toBeVisible();
     await expect(page.getByText("Series original · 10:00–11:00", { exact: true })).toHaveCount(1);
     await expect(page.getByText("Series original · 12:00–13:00", { exact: true })).toBeVisible();
 
@@ -72,13 +74,13 @@ test("a member previews and edits a series, then accepts a reviewer’s alternat
     await adminPage.goto(`/admin/alternatives/${result.rows[0].id}`);
     await adminPage.getByRole("combobox", { name: "Room and time", exact: true }).selectOption(`${otherRoom}|${date}|10:00`);
     await adminPage.getByRole("button", { name: "Send alternative" }).click();
-    await expect(adminPage.getByRole("status")).toContainText("Alternative sent");
+    await expect(adminPage.getByRole("status").filter({ hasText: "Alternative sent" })).toBeVisible();
 
     await page.goto("/bookings/alternatives");
     const offer = page.getByRole("listitem").filter({ hasText: purpose });
     await expect(offer).toContainText("Series destination");
     await offer.getByRole("button", { name: "Accept" }).click();
-    await expect(page.getByRole("status")).toContainText("The alternative room is booked.");
+    await expect(page.getByRole("status").filter({ hasText: "The alternative room is booked." })).toBeVisible();
     await expect(offer).toContainText("Accepted");
 
     await page.goto("/bookings/recurring");

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { db } from "../../src/lib/database";
+import { createTestPool } from "./database";
+
+const db = createTestPool();
 
 async function register(context: BrowserContext, origin: string, email: string) {
   const response = await context.request.post("/api/auth/sign-up/email", {

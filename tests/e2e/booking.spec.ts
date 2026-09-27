@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { db } from "../../src/lib/database";
+import { createTestPool } from "./database";
 import { workspaceDate } from "../../src/lib/schedule";
+
+const db = createTestPool();
 
 async function register(page: Page, name: string, email: string, returnTo: string) {
   await page.goto(`/auth?mode=register&returnTo=${encodeURIComponent(returnTo)}`);
@@ -39,7 +41,7 @@ test("a member requests a room, an administrator approves, and the member sees t
     await page.getByRole("link", { name: "10:00", exact: true }).click();
     await page.getByLabel("What is the room for?").fill(purpose);
     await page.getByRole("button", { name: "Send booking request" }).click();
-    await expect(page.getByRole("status")).toContainText("Request sent");
+    await expect(page.getByRole("status").filter({ hasText: "Request sent" })).toBeVisible();
     const booking = page.getByRole("listitem").filter({ hasText: purpose });
     await expect(booking).toContainText("Awaiting review");
 
@@ -68,7 +70,7 @@ test("a member requests a room, an administrator approves, and the member sees t
     const request = adminPage.getByRole("listitem").filter({ hasText: purpose });
     await expect(request).toContainText("Requested by Planning member");
     await request.getByRole("button", { name: "Approve" }).click();
-    await expect(adminPage.getByRole("status")).toContainText("Booking approved");
+    await expect(adminPage.getByRole("status").filter({ hasText: "Booking approved" })).toBeVisible();
     await adminPage.getByRole("link", { name: "Reviewed", exact: true }).click();
     const reviewed = adminPage.getByRole("listitem").filter({ hasText: purpose });
     await expect(reviewed).toContainText("Approved");
