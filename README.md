@@ -2,7 +2,13 @@
 
 A room-booking app for shared workspaces. Members can compare available times and request a room. Workspace coordinators handle approvals and review past decisions. Built with Next.js, TypeScript, PostgreSQL and Better Auth.
 
-![Room list and availability calendar](docs/room-finder.webp)
+### Room finder
+
+The Boardroom has a full schedule on Tuesday and a shorter booking window on Monday. Members can narrow the room list by minimum capacity without losing the selected date or duration.
+
+![Boardroom calendar on Tuesday showing 09:00 to 18:00 opening hours and a selected booking time](docs/room-finder.webp)
+
+![Open minimum capacity dropdown beside the Boardroom's shorter Monday schedule](docs/capacity-filter.webp)
 
 ### Administrator panel
 
@@ -38,7 +44,7 @@ Use separate browser profiles to request a room as a member and approve it as th
 
 | Member | Workspace coordinator |
 | --- | --- |
-| Request a single room or preview a weekly series. A series lists conflicting dates before it is submitted, and each pending occurrence can be edited. | Use the weekly calendar to filter by room, capacity and state. Block rooms for maintenance, and review or reopen blocks. |
+| Filter rooms by capacity, compare their weekday hours and request a time. Preview conflicts before submitting a weekly series, and edit each pending occurrence. | Use the weekly calendar to filter by room, capacity and state. Block rooms for maintenance, and review or reopen blocks. |
 | Accept or decline an alternative room or time. A proposal only becomes a booking when the member accepts it and the new interval is still free. | Suggest an equivalent room or another time from the approval queue. Review earlier decisions and the activity log. |
 | Check in to an approved booking, record departure, or join the waitlist for a booked time. | Open **Reports** for reserved hours, observed usage and no-shows. The denominator excludes closures. |
 | Open **Notifications** and download an iCalendar invitation for a confirmed booking. | The job runner releases no-shows, makes expiring waitlist offers and delivers queued notifications when email is configured. |
@@ -59,7 +65,7 @@ Notifications default to `SLOTBOOK_EMAIL_PROVIDER=preview` and appear in the mem
 
 ## Booking rules
 
-The workspace is open weekdays from 09:00 to 18:00 in `Europe/Bucharest`. Members can request 30, 60 or 90 minutes up to 30 days ahead. Pending requests leave the time available.
+Each room has its own weekday hours in `Europe/Bucharest`. Members can request 30, 60 or 90 minutes within those hours, up to 30 days ahead. Pending requests leave the time available.
 
 [PostgreSQL](db/migrations/004_workspace_operations.sql) uses a shared occupancy constraint for approved bookings and closures. Half-open intervals allow back-to-back bookings. When two writes compete for the same interval, at most one occupies the room. Server actions validate submissions and check roles. Member actions and calendar downloads are scoped to the signed-in member.
 
