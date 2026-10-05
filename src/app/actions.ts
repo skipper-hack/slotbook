@@ -43,7 +43,7 @@ export async function submitRequest(_previous: FormState, data: FormData): Promi
   if (!interval) return { error: "This time is no longer available. Choose another slot." };
 
   const id = await createRequest({ user: member.id, room, purpose, ...interval });
-  if (!id) return { error: "The room or time is unavailable. Try another slot." };
+  if (!id) return { error: "This time is unavailable or you already requested it. Check My bookings or choose another time." };
 
   refreshBookingPages();
   redirect("/bookings?notice=requested");

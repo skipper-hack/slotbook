@@ -83,6 +83,8 @@ export async function createRequest({ user, room, purpose, start, end }: NewRequ
          WHERE b.room_slug = r.slug AND b.status = 'approved'
            AND tstzrange(b.starts_at, b.ends_at, '[)') && tstzrange($4, $5, '[)')
        )
+     ON CONFLICT (user_id, room_slug, starts_at, ends_at)
+       WHERE status = 'pending' DO NOTHING
      RETURNING id`,
     [user, room, purpose, start, end],
   );
