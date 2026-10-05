@@ -1,10 +1,12 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOut() {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -15,7 +17,8 @@ export function SignOut() {
     try {
       const result = await authClient.signOut();
       if (!result.error) {
-        window.location.assign("/");
+        router.replace("/");
+        router.refresh();
         return;
       }
     } catch {

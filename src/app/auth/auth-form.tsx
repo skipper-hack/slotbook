@@ -1,11 +1,13 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 
 export function AuthForm({ register, returnTo }: { register: boolean; returnTo: string }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -24,7 +26,8 @@ export function AuthForm({ register, returnTo }: { register: boolean; returnTo: 
         : await authClient.signIn.email({ email, password });
 
       if (!result.error) {
-        window.location.assign(returnTo);
+        router.replace(returnTo);
+        router.refresh();
         return;
       }
 
