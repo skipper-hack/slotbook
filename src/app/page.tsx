@@ -50,7 +50,10 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   const slots = openingSlots(day, duration, reserved, now);
   const selected = slots.find(({ time, available }) => available && time === query.time);
   const totalAvailable = slots.filter(({ available }) => available).length;
-  const monthLabel = day.toLocaleString("en-GB", { month: "long", year: "numeric" });
+  const sunday = dates[6];
+  const monthLabel = monday.month === sunday.month
+    ? day.toLocaleString("en-GB", { month: "long", year: "numeric" })
+    : `${monday.toLocaleString("en-GB", { month: "short", year: "numeric" })} – ${sunday.toLocaleString("en-GB", { month: "short", year: "numeric" })}`;
   const fullDay = day.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const currentUrl = roomUrl(room.slug, day, duration, selected?.time);
   const loginUrl = `/auth?returnTo=${encodeURIComponent(currentUrl)}`;

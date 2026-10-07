@@ -389,6 +389,8 @@ input { caret-color: var(--green); }
   .timezone { min-height: 30px; }
   .room-grid { grid-template-columns: minmax(0, 1fr); }
   .room-option { min-height: 55px; }
+  .icon-button, .time-slot, .duration-control a { min-height: 44px; }
+  .icon-button { min-width: 44px; }
   .content-page { padding-block: 28px 45px; }
   .page-heading { flex-wrap: wrap; }
   .page-heading h1 { font-size: 2rem; }
