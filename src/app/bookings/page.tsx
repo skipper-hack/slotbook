@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ArrowRight, CalendarDays, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { CancelForm } from "@/components/booking-forms";
 import { BookingRow } from "@/components/booking-list";
@@ -13,23 +12,20 @@ export default async function BookingsPage({ searchParams }: {
 }) {
   const [member, query] = await Promise.all([requireMember("/bookings"), searchParams]);
   const bookings = await memberBookings(member.id);
-  const message = query.notice === "requested" ? "Request sent. Check here for the workspace team’s decision."
-    : query.notice === "cancelled" ? "Your request or booking has been cancelled."
+  const message = query.notice === "requested" ? "Request sent for approval."
+    : query.notice === "cancelled" ? "Booking cancelled."
     : "";
   const now = new Date();
 
   return (
     <main id="main" className="container content-page">
       <div className="page-heading">
-        <div>
-          <h1>My bookings</h1>
-          <p>Track your room requests and confirmed reservations.</p>
-        </div>
-        <Link className="button primary" href="/">Find a room <ArrowRight size={17} aria-hidden="true" /></Link>
+        <h1>My bookings</h1>
+        <Link className="button primary" href="/">Book a room</Link>
       </div>
-      {message && <p className="notice success" role="status"><CircleCheck size={18} aria-hidden="true" /> {message}</p>}
+      {message && <p className="notice success" role="status">{message}</p>}
       <section className="paper listings" aria-labelledby="requests-heading">
-        <div className="panel-title"><h2 id="requests-heading"><CalendarDays size={19} aria-hidden="true" /> Booking history</h2></div>
+        <div className="panel-title"><h2 id="requests-heading">Booking history</h2></div>
         {bookings.length ? (
           <ul className="booking-list">
             {bookings.map((booking) => (
@@ -41,10 +37,7 @@ export default async function BookingsPage({ searchParams }: {
             ))}
           </ul>
         ) : (
-          <div className="empty-state">
-            <h3>No bookings yet</h3>
-            <p>Choose a room and send a request to start a booking.</p>
-          </div>
+          <p className="empty-state">No bookings yet.</p>
         )}
       </section>
     </main>

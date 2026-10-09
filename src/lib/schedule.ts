@@ -9,6 +9,8 @@ const openingMinutes = 9 * 60;
 const closingMinutes = 18 * 60;
 const bookingWindowDays = 30;
 
+export const workspaceHoursLabel = `${hourLabel(openingMinutes)}–${hourLabel(closingMinutes)}`;
+
 export function parseDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
 

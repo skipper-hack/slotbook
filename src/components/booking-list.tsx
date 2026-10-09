@@ -20,9 +20,11 @@ export function BookingRow({ booking, admin, children }: {
       <div className="booking-row-body">
         <div className="booking-row-title">
           <h3>{booking.purpose}</h3>
-          <span className="status" data-status={past && booking.status === "pending" ? "expired" : booking.status}>
-            {label}
-          </span>
+          {!admin && (
+            <span className="status" data-status={past && booking.status === "pending" ? "expired" : booking.status}>
+              {label}
+            </span>
+          )}
         </div>
         <div className="booking-metadata">
           <span><MapPin size={15} aria-hidden="true" /> {booking.room}</span>

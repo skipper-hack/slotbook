@@ -20,7 +20,6 @@ export default async function AccountPage({
     <main id="main" className="container narrow">
       <section className="paper account-panel">
         <h1>{register ? "Create your account" : "Sign in to Slotbook"}</h1>
-        <p>Request meeting rooms and see the status of your bookings.</p>
         <AuthForm register={register} returnTo={returnTo} />
         <p className="account-alternate">
           {register ? "Already a member?" : "New to Slotbook?"}{" "}

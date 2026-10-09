@@ -1,15 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock3,
-  DoorOpen, House, MapPin, Users,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Temporal } from "@js-temporal/polyfill";
 import { approvedIntervals, listRooms } from "@/lib/bookings";
 import { currentMember } from "@/lib/member";
 import {
   dayBounds, durations, hourLabel, openingSlots, parseDate, withinBookingWindow,
-  workspaceDate, workspaceZoneLabel,
+  workspaceDate, workspaceHoursLabel, workspaceZoneLabel,
 } from "@/lib/schedule";
 import { RequestForm } from "@/components/booking-forms";
 
@@ -28,8 +24,8 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   if (!room) {
     return (
       <main id="main" className="container content-page">
-        <h1>Find a room</h1>
-        <p>No meeting rooms have been set up for this workspace yet.</p>
+        <h1>Book a room</h1>
+        <p>No rooms are available to book.</p>
       </main>
     );
   }
@@ -49,7 +45,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   const reserved = await approvedIntervals(room.slug, dayBounds(day));
   const slots = openingSlots(day, duration, reserved, now);
   const selected = slots.find(({ time, available }) => available && time === query.time);
-  const totalAvailable = slots.filter(({ available }) => available).length;
+  const hasAvailability = slots.some(({ available }) => available);
   const sunday = dates[6];
   const monthLabel = monday.month === sunday.month
     ? day.toLocaleString("en-GB", { month: "long", year: "numeric" })
@@ -62,37 +58,14 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
 
   return (
     <main id="main" className="container room-page">
-      <section className="workspace-hero" aria-labelledby="room-finder-title">
-        <div className="hero-copy">
-          <h1 id="room-finder-title">A room for your<br className="hero-break" /> next meeting.</h1>
-          <p>Find a space that fits, choose a time and send a booking request to your workspace team.</p>
-          <span className="hero-location"><MapPin size={16} aria-hidden="true" /> Bucharest workspace</span>
-        </div>
-        <div className="hero-photo">
-          <Image
-            src="/workspace.webp"
-            alt="Walnut meeting table and amber chairs in the demo coworking space"
-            fill
-            preload
-            sizes="(max-width: 700px) 90vw, (max-width: 1200px) 44vw, 545px"
-          />
-        </div>
-      </section>
-
-      <div className="section-lead">
-        <div>
-          <h2>Find a room</h2>
-          <p>Pick a room and check the available times.</p>
-        </div>
-        <span className="timezone"><Clock3 size={16} aria-hidden="true" /> {workspaceZoneLabel}</span>
+      <div className="page-heading">
+        <h1>Book a room</h1>
+        <p>Mon–Fri, {workspaceHoursLabel} · {workspaceZoneLabel}</p>
       </div>
 
       <div className="room-grid">
-        <section className="rooms-panel paper" aria-labelledby="room-list-title">
-          <div className="panel-title">
-            <h3 id="room-list-title"><House size={18} aria-hidden="true" /> Meeting rooms</h3>
-            <span>{rooms.length} rooms</span>
-          </div>
+        <section className="rooms-panel" aria-labelledby="room-list-title">
+          <h2 id="room-list-title">Rooms</h2>
           <ul className="room-list">
             {rooms.map((item) => (
               <li key={item.slug}>
@@ -102,27 +75,18 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
                   scroll={false}
                   aria-current={item.slug === room.slug ? "true" : undefined}
                 >
-                  <span className="room-icon"><DoorOpen size={19} aria-hidden="true" /></span>
-                  <span className="room-info">
-                    <strong>{item.name}</strong>
-                    <span><Users size={14} aria-hidden="true" /> {item.capacity} seats <span aria-hidden="true">·</span> {item.floor}</span>
-                  </span>
-                  <ArrowUpRight size={17} className="room-arrow" aria-hidden="true" />
+                  <strong>{item.name}</strong>
+                  <span>{item.capacity} seats · {item.floor}</span>
+                  {item.slug === room.slug && <span>{item.amenities.join(" · ")}</span>}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="room-details">
-            <p>{room.description}</p>
-            <ul aria-label="Room amenities">
-              {room.amenities.map((amenity) => <li key={amenity}>{amenity}</li>)}
-            </ul>
-          </div>
         </section>
 
         <section className="schedule-panel paper" aria-labelledby="calendar-title">
-          <div className="panel-title calendar-heading">
-            <h3 id="calendar-title"><CalendarDays size={18} aria-hidden="true" /> Availability</h3>
+          <div className="panel-title">
+            <h2 id="calendar-title">Availability</h2>
             <span>{room.name}</span>
           </div>
           <div className="schedule-body">
@@ -170,10 +134,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
             </ul>
 
             <div className="slots-heading">
-              <div>
-                <h4>Start time</h4>
-                <p>{totalAvailable ? `${totalAvailable} available · ${fullDay}` : `No times available · ${fullDay}`}</p>
-              </div>
+              <h3>Start time</h3>
               <ul className="duration-control" aria-label="Booking duration">
                 {durations.map((value) => (
                   <li key={value}>
@@ -203,23 +164,20 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
               ))}
             </ul>
 
-            <div className="booking-summary" aria-live="polite">
-              {selected ? (
-                <>
-                  <h4>{selected.time}–{finish} · {room.name}</h4>
-                  <p>Your workspace team will review this request before confirming the booking.</p>
+            <div aria-live="polite">
+              {selected && (
+                <div className="booking-summary">
+                  <h3>{fullDay} · {selected.time}–{finish}</h3>
+                  <p>Bookings require approval.</p>
                   {member ? (
                     <RequestForm key={currentUrl} room={room.slug} date={day.toString()} time={selected.time} duration={duration} />
                   ) : (
-                    <Link className="button primary" href={loginUrl}>
-                      Sign in to request <ArrowRight size={17} aria-hidden="true" />
-                    </Link>
+                    <Link className="button primary" href={loginUrl}>Sign in to request</Link>
                   )}
-                </>
-              ) : (
-                <p><Clock3 size={16} aria-hidden="true" /> {totalAvailable ? "Select a start time to request this room." : "Choose another day or a different room."}</p>
+                </div>
               )}
             </div>
+            {!hasAvailability && <p className="availability-note">No times available. Try another date or room.</p>}
           </div>
         </section>
       </div>
