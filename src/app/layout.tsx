@@ -19,7 +19,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="site-header">
           <div className="container header-inner">
-            <Link href="/" className="brand">Slotbook</Link>
+            <Link href={member?.admin ? "/admin" : "/"} className="brand">Slotbook</Link>
             <HeaderLinks admin={member?.admin ?? false} />
             <div className="header-account">
               {member ? (

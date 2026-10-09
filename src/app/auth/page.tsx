@@ -13,7 +13,8 @@ export default async function AccountPage({
 }) {
   const query = await searchParams;
   const returnTo = safeReturnTo(query.returnTo);
-  if (await currentMember()) redirect(returnTo);
+  const member = await currentMember();
+  if (member) redirect(member.admin ? "/admin" : returnTo);
 
   const register = query.mode === "register";
   return (

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { CancelForm } from "@/components/booking-forms";
 import { BookingRow } from "@/components/booking-list";
 import { memberBookings } from "@/lib/bookings";
-import { requireMember } from "@/lib/member";
+import { requireBookingMember } from "@/lib/member";
 
 export const metadata: Metadata = { title: "My bookings" };
 
 export default async function BookingsPage({ searchParams }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
-  const [member, query] = await Promise.all([requireMember("/bookings"), searchParams]);
+  const [member, query] = await Promise.all([requireBookingMember("/bookings"), searchParams]);
   const bookings = await memberBookings(member.id);
   const message = query.notice === "requested" ? "Request sent for approval."
     : query.notice === "cancelled" ? "Booking cancelled."

@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 
 export function HeaderLinks({ admin }: { admin: boolean }) {
   const path = usePathname();
-  const items = [
-    { href: "/", label: "Book a room" },
-    { href: "/bookings", label: "My bookings" },
-    ...(admin ? [{ href: "/admin", label: "Review requests" }] : []),
-  ];
+  const items = admin
+    ? [{ href: "/admin", label: "Review requests" }]
+    : [
+        { href: "/", label: "Book a room" },
+        { href: "/bookings", label: "My bookings" },
+      ];
 
   return (
     <nav className="nav-links" aria-label="Main navigation">

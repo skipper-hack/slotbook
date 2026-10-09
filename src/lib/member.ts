@@ -17,9 +17,15 @@ export const currentMember = cache(async () => {
   return { id: session.user.id, name: session.user.name, admin: role.rows[0].admin };
 });
 
-export async function requireMember(returnTo: string) {
+async function requireMember(returnTo: string) {
   const member = await currentMember();
   if (!member) redirect(`/auth?returnTo=${encodeURIComponent(returnTo)}`);
+  return member;
+}
+
+export async function requireBookingMember(returnTo: string) {
+  const member = await requireMember(returnTo);
+  if (member.admin) redirect("/admin");
   return member;
 }
 

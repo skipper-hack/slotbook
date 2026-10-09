@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Temporal } from "@js-temporal/polyfill";
 import { approvedIntervals, listRooms } from "@/lib/bookings";
@@ -18,7 +19,10 @@ function roomUrl(room: string, day: Temporal.PlainDate, duration: number, time?:
 }
 
 export default async function RoomsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const [rooms, member, query] = await Promise.all([listRooms(), currentMember(), searchParams]);
+  const [member, query] = await Promise.all([currentMember(), searchParams]);
+  if (member?.admin) redirect("/admin");
+
+  const rooms = await listRooms();
   const room = rooms.find(({ slug }) => slug === query.room) ?? rooms[0];
 
   if (!room) {

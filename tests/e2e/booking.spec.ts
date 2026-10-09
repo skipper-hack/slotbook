@@ -51,7 +51,15 @@ test("a member requests a room, an administrator approves, and the member sees t
       [adminEmail],
     );
 
-    await adminPage.goto("/admin");
+    await adminPage.goto("/");
+    await expect(adminPage).toHaveURL(/\/admin$/);
+    const navigation = adminPage.getByRole("navigation", { name: "Main navigation" });
+    await expect(navigation.getByRole("link")).toHaveText(["Review requests"]);
+    await expect(adminPage.getByRole("link", { name: "Slotbook" })).toHaveAttribute("href", "/admin");
+
+    await adminPage.goto("/bookings");
+    await expect(adminPage).toHaveURL(/\/admin$/);
+
     const request = adminPage.getByRole("listitem").filter({ hasText: purpose });
     await expect(request).toContainText("Requested by Planning member");
     await request.getByRole("button", { name: "Approve" }).click();

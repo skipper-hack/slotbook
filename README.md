@@ -28,7 +28,7 @@ Open [localhost:3000](http://localhost:3000) and create two accounts. Grant one 
 npm run db:grant-admin -- reviewer@example.com
 ```
 
-Use separate browser profiles to request a room as a member and approve it as the reviewer. The decision appears under **My bookings**. Cancelling an approved booking before it starts frees the time.
+Use separate browser profiles to request a room as a member and approve it as the reviewer. Reviewer accounts open the review queue. Members see decisions under **My bookings**. Cancelling an approved booking before it starts frees the time.
 
 ## Booking rules
 

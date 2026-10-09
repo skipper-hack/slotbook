@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { cancelRequest, createRequest, decideRequest } from "@/lib/bookings";
-import { requireAdmin, requireMember } from "@/lib/member";
+import { requireAdmin, requireBookingMember } from "@/lib/member";
 import { durations, parseDate, requestInterval } from "@/lib/schedule";
 
 export type FormState = { error?: string };
@@ -24,7 +24,7 @@ function refreshBookingPages() {
 }
 
 export async function submitRequest(_previous: FormState, data: FormData): Promise<FormState> {
-  const member = await requireMember("/");
+  const member = await requireBookingMember("/");
   const parsed = requestData.safeParse({
     room: data.get("room"),
     date: data.get("date"),
@@ -50,7 +50,7 @@ export async function submitRequest(_previous: FormState, data: FormData): Promi
 }
 
 export async function withdrawRequest(_previous: FormState, data: FormData): Promise<FormState> {
-  const member = await requireMember("/bookings");
+  const member = await requireBookingMember("/bookings");
   const id = z.uuid().safeParse(data.get("id"));
   if (!id.success || !(await cancelRequest(id.data, member.id))) {
     return { error: "This booking can no longer be cancelled." };
