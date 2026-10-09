@@ -1,7 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
-
-export const workspaceZone = "Europe/Bucharest";
-export const workspaceZoneLabel = "Bucharest time";
+import { workspace } from "./workspace";
 export const durations = [30, 60, 90] as const;
 export type Duration = (typeof durations)[number];
 
@@ -23,7 +21,7 @@ export function parseDate(value: string) {
 
 export function workspaceDate(now = new Date()) {
   return Temporal.Instant.fromEpochMilliseconds(now.getTime())
-    .toZonedDateTimeISO(workspaceZone)
+    .toZonedDateTimeISO(workspace.timeZone)
     .toPlainDate();
 }
 
@@ -37,8 +35,8 @@ export function withinBookingWindow(day: Temporal.PlainDate, now = new Date()) {
 
 export function dayBounds(day: Temporal.PlainDate) {
   return {
-    start: new Date(day.toZonedDateTime(workspaceZone).epochMilliseconds),
-    end: new Date(day.add({ days: 1 }).toZonedDateTime(workspaceZone).epochMilliseconds),
+    start: new Date(day.toZonedDateTime(workspace.timeZone).epochMilliseconds),
+    end: new Date(day.add({ days: 1 }).toZonedDateTime(workspace.timeZone).epochMilliseconds),
   };
 }
 
@@ -63,7 +61,7 @@ export function requestInterval(
   if (from < openingMinutes || from + duration > closingMinutes) return null;
 
   const start = new Date(day.toZonedDateTime({
-    timeZone: workspaceZone,
+    timeZone: workspace.timeZone,
     plainTime: { hour: hours, minute: minutes },
   }).epochMilliseconds);
 
@@ -94,10 +92,10 @@ export function openingSlots(
 }
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: workspaceZone,
+  weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: workspace.timeZone,
 });
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit", minute: "2-digit", timeZone: workspaceZone,
+  hour: "2-digit", minute: "2-digit", timeZone: workspace.timeZone,
 });
 
 export function bookingDate(start: Date) {

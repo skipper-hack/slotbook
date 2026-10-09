@@ -4,9 +4,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Temporal } from "@js-temporal/polyfill";
 import { approvedIntervals, listRooms } from "@/lib/bookings";
 import { currentMember } from "@/lib/member";
+import { workspace } from "@/lib/workspace";
 import {
   dayBounds, durations, hourLabel, openingSlots, parseDate, withinBookingWindow,
-  workspaceDate, workspaceHoursLabel, workspaceZoneLabel,
+  workspaceDate, workspaceHoursLabel,
 } from "@/lib/schedule";
 import { RequestForm } from "@/components/booking-forms";
 
@@ -46,11 +47,18 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   const dates = Array.from({ length: 7 }, (_, index) => monday.add({ days: index }));
   const previous = monday.subtract({ days: 7 });
   const next = monday.add({ days: 7 });
-  const reserved = await approvedIntervals(room.slug, dayBounds(day));
-  const slots = openingSlots(day, duration, reserved, now);
-  const selected = slots.find(({ time, available }) => available && time === query.time);
-  const hasAvailability = slots.some(({ available }) => available);
   const sunday = dates[6];
+  const reserved = await approvedIntervals(room.slug, {
+    start: dayBounds(monday).start,
+    end: dayBounds(sunday).end,
+  });
+  const week = dates.map((date) => {
+    const bookable = date.dayOfWeek <= 5 && withinBookingWindow(date, now);
+    const slots = bookable ? openingSlots(date, duration, reserved, now) : [];
+    return { date, bookable, slots, count: slots.filter(({ available }) => available).length };
+  });
+  const { slots, count } = week[day.dayOfWeek - 1];
+  const selected = slots.find(({ time, available }) => available && time === query.time);
   const monthLabel = monday.month === sunday.month
     ? day.toLocaleString("en-GB", { month: "long", year: "numeric" })
     : `${monday.toLocaleString("en-GB", { month: "short", year: "numeric" })} – ${sunday.toLocaleString("en-GB", { month: "short", year: "numeric" })}`;
@@ -64,7 +72,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
     <main id="main" className="container room-page">
       <div className="page-heading">
         <h1>Book a room</h1>
-        <p>Mon–Fri, {workspaceHoursLabel} · {workspaceZoneLabel}</p>
+        <p>Mon–Fri, {workspaceHoursLabel} · {workspace.timeZoneLabel}</p>
       </div>
 
       <div className="room-grid">
@@ -114,18 +122,25 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
               </div>
             </div>
             <ul className="day-strip" aria-label="Choose a date">
-              {dates.map((date) => {
+              {week.map(({ date, bookable, count }) => {
                 const label = date.toLocaleString("en-GB", { weekday: "short" });
-                const content = <><span>{label}</span><strong>{String(date.day).padStart(2, "0")}</strong></>;
+                const availability = bookable ? `${count} free` : date.dayOfWeek > 5 ? "Closed" : "";
+                const content = (
+                  <>
+                    <span>{label}</span>
+                    <strong>{date.day}</strong>
+                    <small>{availability}</small>
+                  </>
+                );
                 const accessibleDate = date.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
                 return (
                   <li key={date.toString()}>
-                    {date.dayOfWeek <= 5 && withinBookingWindow(date, now) ? (
+                    {bookable ? (
                       <Link
                         className="day"
                         href={roomUrl(room.slug, date, duration)}
-                        aria-label={accessibleDate}
+                        aria-label={`${accessibleDate}, ${count} available start times`}
                         aria-current={date.equals(day) ? "date" : undefined}
                         scroll={false}
                       >{content}</Link>
@@ -171,7 +186,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
             <div aria-live="polite">
               {selected && (
                 <div className="booking-summary">
-                  <h3>{fullDay} · {selected.time}–{finish}</h3>
+                  <h3>{fullDay} · <span className="time-range">{selected.time}–{finish}</span></h3>
                   <p>Bookings require approval.</p>
                   {member ? (
                     <RequestForm key={currentUrl} room={room.slug} date={day.toString()} time={selected.time} duration={duration} />
@@ -181,7 +196,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
                 </div>
               )}
             </div>
-            {!hasAvailability && <p className="availability-note">No times available. Try another date or room.</p>}
+            {!count && <p className="availability-note">No times available. Try another date or room.</p>}
           </div>
         </section>
       </div>

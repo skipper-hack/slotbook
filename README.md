@@ -1,6 +1,6 @@
 # Slotbook
 
-Room booking for a coworking space. Members request a time and a workspace admin approves or declines it. Built with Next.js, TypeScript, PostgreSQL and Better Auth.
+A room-booking app for Furnir Coworking, a fictional workspace in Bucharest. Members can compare available times and request a room. Workspace coordinators handle approvals and review past decisions. Built with Next.js, TypeScript, PostgreSQL and Better Auth.
 
 ![Room list and availability calendar](docs/room-finder.webp)
 
@@ -28,7 +28,7 @@ Open [localhost:3000](http://localhost:3000) and create two accounts. Grant one 
 npm run db:grant-admin -- reviewer@example.com
 ```
 
-Use separate browser profiles to request a room as a member and approve it as the reviewer. Reviewer accounts open the review queue. Members see decisions under **My bookings**. Cancelling an approved booking before it starts frees the time.
+Use separate browser profiles to request a room as a member and approve it as the reviewer. Reviewers see pending requests and conflicts under **Pending**, with previous decisions under **Reviewed**. Members see decisions under **My bookings**. Cancelling an approved booking before it starts frees the time.
 
 ## Booking rules
 

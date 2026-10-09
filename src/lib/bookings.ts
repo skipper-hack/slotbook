@@ -58,13 +58,33 @@ export async function memberBookings(user: string) {
 }
 
 export async function reviewQueue() {
-  const result = await db.query<Booking>(
-    `SELECT ${bookingColumns}
+  const result = await db.query<Booking & { conflict: boolean }>(
+    `SELECT ${bookingColumns},
+       EXISTS (
+         SELECT 1 FROM bookings confirmed
+         WHERE confirmed.room_slug = b.room_slug AND confirmed.status = 'approved'
+           AND tstzrange(confirmed.starts_at, confirmed.ends_at, '[)')
+               && tstzrange(b.starts_at, b.ends_at, '[)')
+       ) AS conflict
      FROM bookings b
      JOIN rooms r ON r.slug = b.room_slug
      JOIN "user" u ON u.id = b.user_id
      WHERE b.status = 'pending' AND b.starts_at > now()
      ORDER BY b.created_at, b.id`,
+  );
+  return result.rows;
+}
+
+export async function recentDecisions() {
+  const result = await db.query<Booking & { reviewedAt: Date; reviewer: string | null }>(
+    `SELECT ${bookingColumns}, b.decided_at AS "reviewedAt", reviewer.name AS reviewer
+     FROM bookings b
+     JOIN rooms r ON r.slug = b.room_slug
+     JOIN "user" u ON u.id = b.user_id
+     LEFT JOIN "user" reviewer ON reviewer.id = b.decided_by
+     WHERE b.decided_at IS NOT NULL
+     ORDER BY b.decided_at DESC, b.id DESC
+     LIMIT 50`,
   );
   return result.rows;
 }

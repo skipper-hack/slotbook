@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { approvedIntervals, cancelRequest, createRequest, decideRequest, memberBookings } from "../src/lib/bookings";
+import { approvedIntervals, cancelRequest, createRequest, decideRequest, memberBookings, recentDecisions, reviewQueue } from "../src/lib/bookings";
 import { db } from "../src/lib/database";
 
 after(() => db.end());
@@ -48,7 +48,10 @@ test("PostgreSQL serializes overlapping approvals and preserves member authoriza
     const winner = decisions[0] === "updated" ? { id: a, user: first } : { id: b, user: second };
     const loser = winner.id === a ? b : a;
     assert.equal((await approvedIntervals(room, request)).length, 1);
+    assert.equal((await reviewQueue()).find(({ id }) => id === loser)?.conflict, true);
+    assert.equal((await recentDecisions()).find(({ id }) => id === winner.id)?.status, "approved");
     assert.equal(await cancelRequest(winner.id, winner.user), true);
+    assert.equal((await reviewQueue()).find(({ id }) => id === loser)?.conflict, false);
     assert.equal(await decideRequest(loser, admin, "approved"), "updated");
     assert.equal((await approvedIntervals(room, request)).length, 1);
   } finally {

@@ -55,7 +55,7 @@ test("a member requests a room, an administrator approves, and the member sees t
     await expect(adminPage).toHaveURL(/\/admin$/);
     const navigation = adminPage.getByRole("navigation", { name: "Main navigation" });
     await expect(navigation.getByRole("link")).toHaveText(["Review requests"]);
-    await expect(adminPage.getByRole("link", { name: "Slotbook" })).toHaveAttribute("href", "/admin");
+    await expect(adminPage.getByRole("link", { name: "Furnir Coworking" })).toHaveAttribute("href", "/admin");
 
     await adminPage.goto("/bookings");
     await expect(adminPage).toHaveURL(/\/admin$/);
@@ -64,6 +64,10 @@ test("a member requests a room, an administrator approves, and the member sees t
     await expect(request).toContainText("Requested by Planning member");
     await request.getByRole("button", { name: "Approve" }).click();
     await expect(adminPage.getByRole("status")).toContainText("Booking approved");
+    await adminPage.getByRole("link", { name: "Reviewed", exact: true }).click();
+    const reviewed = adminPage.getByRole("listitem").filter({ hasText: purpose });
+    await expect(reviewed).toContainText("Approved");
+    await expect(reviewed).toContainText("Reviewed by Workspace reviewer");
 
     await page.reload();
     await expect(booking).toContainText("Approved");

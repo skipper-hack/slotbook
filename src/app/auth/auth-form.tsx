@@ -39,7 +39,7 @@ export function AuthForm({ register, returnTo }: { register: boolean; returnTo: 
           : "We couldn’t sign you in. Check your email and password.");
       }
     } catch {
-      setNotice("Slotbook couldn’t respond. Try again in a moment.");
+      setNotice("Sign-in service unavailable. Try again in a moment.");
     }
     setBusy(false);
   }

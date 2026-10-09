@@ -20,10 +20,10 @@ export default async function AccountPage({
   return (
     <main id="main" className="container narrow">
       <section className="paper account-panel">
-        <h1>{register ? "Create your account" : "Sign in to Slotbook"}</h1>
+        <h1>{register ? "Create your account" : "Sign in"}</h1>
         <AuthForm register={register} returnTo={returnTo} />
         <p className="account-alternate">
-          {register ? "Already a member?" : "New to Slotbook?"}{" "}
+          {register ? "Already a member?" : "New member?"}{" "}
           <Link href={`/auth?${register ? "" : "mode=register&"}returnTo=${encodeURIComponent(returnTo)}`}>
             {register ? "Sign in" : "Create an account"}
           </Link>

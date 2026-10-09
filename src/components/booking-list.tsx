@@ -2,9 +2,10 @@ import { CalendarDays, Clock3, MapPin } from "lucide-react";
 import type { Booking } from "@/lib/bookings";
 import { bookingDate, bookingHours } from "@/lib/schedule";
 
-export function BookingRow({ booking, admin, children }: {
+export function BookingRow({ booking, review, activity, children }: {
   booking: Booking;
-  admin?: boolean;
+  review?: "pending" | "reviewed";
+  activity?: string;
   children?: React.ReactNode;
 }) {
   const past = booking.start <= new Date();
@@ -20,7 +21,7 @@ export function BookingRow({ booking, admin, children }: {
       <div className="booking-row-body">
         <div className="booking-row-title">
           <h3>{booking.purpose}</h3>
-          {!admin && (
+          {review !== "pending" && (
             <span className="status" data-status={past && booking.status === "pending" ? "expired" : booking.status}>
               {label}
             </span>
@@ -31,7 +32,10 @@ export function BookingRow({ booking, admin, children }: {
           <span><CalendarDays size={15} aria-hidden="true" /> {bookingDate(booking.start)}</span>
           <span><Clock3 size={15} aria-hidden="true" /> {bookingHours(booking.start, booking.end)}</span>
         </div>
-        {admin && <p className="booking-member">Requested by {booking.member}</p>}
+        {review && (
+          <p className="booking-member">Requested by {booking.member} · {bookingDate(booking.createdAt)}</p>
+        )}
+        {activity && <p className="booking-member">{activity}</p>}
       </div>
       {children}
     </li>

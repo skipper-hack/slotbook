@@ -44,17 +44,25 @@ export function CancelForm({ id, status }: { id: string; status: "pending" | "ap
   );
 }
 
-export function ReviewForm({ id }: { id: string }) {
+export function ReviewForm({ id, conflict }: { id: string; conflict: boolean }) {
   const [state, action, pending] = useActionState(reviewRequest, {});
+  const conflictLabel = `conflict-${id}`;
 
   return (
     <form action={action} className="row-form">
       <input type="hidden" name="id" value={id} />
+      {conflict && <p className="review-conflict" id={conflictLabel}>Overlaps an approved booking</p>}
       <div className="review-buttons">
         <button className="button secondary small" name="decision" value="declined" disabled={pending}>
           Decline
         </button>
-        <button className="button primary small" name="decision" value="approved" disabled={pending}>
+        <button
+          className="button primary small"
+          name="decision"
+          value="approved"
+          disabled={pending || conflict}
+          aria-describedby={conflict ? conflictLabel : undefined}
+        >
           <Check size={16} aria-hidden="true" /> Approve
         </button>
       </div>

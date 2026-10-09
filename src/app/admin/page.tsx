@@ -1,41 +1,58 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ReviewForm } from "@/components/booking-forms";
 import { BookingRow } from "@/components/booking-list";
-import { reviewQueue } from "@/lib/bookings";
+import { recentDecisions, reviewQueue } from "@/lib/bookings";
 import { requireAdmin } from "@/lib/member";
+import { bookingDate } from "@/lib/schedule";
+import { workspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Review requests" };
 
 export default async function AdminPage({ searchParams }: {
-  searchParams: Promise<{ notice?: string }>;
+  searchParams: Promise<{ notice?: string; view?: string }>;
 }) {
   const [, query] = await Promise.all([requireAdmin(), searchParams]);
-  const requests = await reviewQueue();
+  const reviewed = query.view === "reviewed";
   const message = query.notice === "approved" ? "Booking approved."
     : query.notice === "declined" ? "Request declined."
     : "";
+
+  const rows = reviewed
+    ? (await recentDecisions()).map((booking) => (
+        <BookingRow
+          key={booking.id}
+          booking={booking}
+          review="reviewed"
+          activity={`${booking.reviewer ? `Reviewed by ${booking.reviewer}` : "Reviewed"} · ${bookingDate(booking.reviewedAt)}`}
+        />
+      ))
+    : (await reviewQueue()).map((booking) => (
+        <BookingRow key={booking.id} booking={booking} review="pending">
+          <ReviewForm id={booking.id} conflict={booking.conflict} />
+        </BookingRow>
+      ));
 
   return (
     <main id="main" className="container content-page">
       <div className="page-heading">
         <h1>Review requests</h1>
+        <p>{workspace.timeZoneLabel}</p>
       </div>
+      <nav className="view-tabs" aria-label="Request views">
+        <Link href="/admin" aria-current={reviewed ? undefined : "page"}>Pending</Link>
+        <Link href="/admin?view=reviewed" aria-current={reviewed ? "page" : undefined}>Reviewed</Link>
+      </nav>
       {message && <p className="notice success" role="status">{message}</p>}
       <section className="paper listings" aria-labelledby="queue-heading">
         <div className="panel-title">
-          <h2 id="queue-heading">Pending requests</h2>
-          <span>{requests.length} {requests.length === 1 ? "request" : "requests"}</span>
+          <h2 id="queue-heading">{reviewed ? "Recent decisions" : "Approval queue"}</h2>
+          <span>{reviewed && rows.length === 50 ? "Latest 50" : `${rows.length} ${rows.length === 1 ? "request" : "requests"}`}</span>
         </div>
-        {requests.length ? (
-          <ul className="booking-list">
-            {requests.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} admin>
-                <ReviewForm id={booking.id} />
-              </BookingRow>
-            ))}
-          </ul>
+        {rows.length ? (
+          <ul className="booking-list">{rows}</ul>
         ) : (
-          <p className="empty-state">No requests to review.</p>
+          <p className="empty-state">{reviewed ? "No reviewed requests yet." : "No requests to review."}</p>
         )}
       </section>
     </main>
