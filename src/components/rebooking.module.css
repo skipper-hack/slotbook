@@ -1,0 +1,87 @@
+.formPanel {
+  padding: 18px 19px;
+  margin-bottom: 20px;
+}
+
+.formPanel h2 {
+  font-size: 1.05rem;
+}
+
+.formPanel form {
+  margin-top: 12px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.fields label,
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: .89rem;
+  font-weight: 650;
+}
+
+.fields input,
+.fields select,
+.field input,
+.field select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #bbc9be;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.notice,
+.section,
+.actions {
+  margin-top: 15px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.occurrence {
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  min-width: 0;
+}
+
+.occurrence legend {
+  margin: 0 0 6px;
+  font-weight: 650;
+}
+
+.occurrence p {
+  margin-top: 6px;
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+.occurrence p[data-state="blocked"],
+.occurrence p[data-state="invalid"],
+.occurrence p[data-state="requested"] {
+  color: var(--error);
+}
+
+.history {
+  display: grid;
+  gap: 14px;
+}
