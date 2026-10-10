@@ -46,28 +46,40 @@ export function hourLabel(minutes: number) {
   return `${hour}:${minute}`;
 }
 
+function clockMinutes(time: string) {
+  if (!/^([01]\d|2[0-3]):(00|30)$/.test(time)) return null;
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function workInterval(day: Temporal.PlainDate, from: number, until: number, now: Date) {
+  if (day.dayOfWeek > 5 || !withinBookingWindow(day, now) ||
+      from < openingMinutes || until > closingMinutes || from >= until) return null;
+
+  const start = new Date(day.toZonedDateTime({
+    timeZone: workspace.timeZone,
+    plainTime: { hour: Math.floor(from / 60), minute: from % 60 },
+  }).epochMilliseconds);
+
+  if (start <= now) return null;
+
+  return { start, end: new Date(start.getTime() + (until - from) * 60_000) };
+}
+
 export function requestInterval(
   day: Temporal.PlainDate,
   time: string,
   duration: Duration,
   now = new Date(),
 ) {
-  if (!/^\d{2}:(00|30)$/.test(time) || day.dayOfWeek > 5 || !withinBookingWindow(day, now)) {
-    return null;
-  }
+  const from = clockMinutes(time);
+  return from === null ? null : workInterval(day, from, from + duration, now);
+}
 
-  const [hours, minutes] = time.split(":").map(Number);
-  const from = hours * 60 + minutes;
-  if (from < openingMinutes || from + duration > closingMinutes) return null;
-
-  const start = new Date(day.toZonedDateTime({
-    timeZone: workspace.timeZone,
-    plainTime: { hour: hours, minute: minutes },
-  }).epochMilliseconds);
-
-  if (start <= now) return null;
-
-  return { start, end: new Date(start.getTime() + duration * 60_000) };
+export function closureInterval(day: Temporal.PlainDate, start: string, end: string, now = new Date()) {
+  const from = clockMinutes(start);
+  const until = clockMinutes(end);
+  return from === null || until === null ? null : workInterval(day, from, until, now);
 }
 
 export function openingSlots(
@@ -102,6 +114,10 @@ export function bookingDate(start: Date) {
   return dayFormat.format(start);
 }
 
+export function bookingTime(date: Date) {
+  return timeFormat.format(date);
+}
+
 export function bookingHours(start: Date, end: Date) {
-  return `${timeFormat.format(start)}–${timeFormat.format(end)}`;
+  return `${bookingTime(start)}–${bookingTime(end)}`;
 }
