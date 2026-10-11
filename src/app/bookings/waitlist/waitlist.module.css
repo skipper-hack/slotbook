@@ -1,0 +1,22 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 360px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.form h2 { font-size: 1.2rem; }
+.form p { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+.form select {
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid #bbc9be;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.actions { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+}
