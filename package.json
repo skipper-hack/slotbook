@@ -13,7 +13,9 @@
     "test:db": "node --env-file-if-exists=.env.local --import=tsx --test tests/*.integration.ts",
     "test:e2e": "node --env-file-if-exists=.env.local ./node_modules/@playwright/test/cli.js test",
     "db:migrate": "node --env-file-if-exists=.env.local --import=tsx scripts/migrate.ts",
-    "db:grant-admin": "node --env-file-if-exists=.env.local --import=tsx scripts/grant-admin.ts"
+    "db:grant-admin": "node --env-file-if-exists=.env.local --import=tsx scripts/grant-admin.ts",
+    "jobs:run": "node --env-file-if-exists=.env.local --import=tsx scripts/run-jobs.ts",
+    "jobs:watch": "node --env-file-if-exists=.env.local --import=tsx scripts/run-jobs.ts --watch"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",

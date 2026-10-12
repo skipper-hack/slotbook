@@ -338,3 +338,106 @@ input { caret-color: var(--green); }
 .view-tabs a:hover, .view-tabs a[aria-current] { color: var(--forest); }
 .view-tabs a[aria-current] { border-color: var(--green); }
 .review-conflict { color: #704b16; font-size: .82rem; font-weight: 600; }
+
+.calendar-filters, .calendar-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.calendar-filters { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.calendar-closure { margin-top: 21px; }
+.calendar-closure-form { display: grid; justify-items: start; gap: 12px; padding: 16px 18px; }
+.calendar-fields { width: 100%; }
+.calendar-filters label, .calendar-fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 650;
+}
+.calendar-filters select, .calendar-fields select, .calendar-fields input {
+  min-height: 41px;
+  max-width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #bbc9be;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 450;
+}
+.calendar-fields label:last-child { flex: 1 1 180px; }
+.table-scroll { overflow: auto; }
+.room-calendar-table, .report-table { width: 100%; border-collapse: collapse; text-align: left; }
+.room-calendar-table { min-width: 750px; table-layout: fixed; }
+.room-calendar-table thead th, .report-table thead th {
+  padding: 11px 12px;
+  background: var(--soft);
+  font-size: .82rem;
+}
+.room-calendar-table thead th:first-child { width: 150px; }
+.room-calendar-table th[scope="row"], .room-calendar-table td {
+  min-width: 0;
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  vertical-align: top;
+}
+.room-calendar-table th[scope="row"] { padding-inline: 12px; font-size: .84rem; }
+.room-calendar-table th[scope="row"] span { display: block; margin-top: 3px; color: var(--muted); font-weight: 500; }
+.room-calendar-table tr > :last-child { border-right: 0; }
+.room-calendar-events { display: grid; gap: 6px; padding: 0; list-style: none; }
+.room-calendar-events li {
+  display: grid;
+  gap: 2px;
+  padding: 6px 7px;
+  border: 1px solid #ccdcd0;
+  border-radius: 6px;
+  background: var(--mint);
+  font-size: .79rem;
+  overflow-wrap: anywhere;
+}
+.room-calendar-events li[data-kind="pending"] { border-color: #e8dcc0; background: #f7eedc; }
+.room-calendar-events li[data-kind="closure"] { border-color: #e5cccc; background: #fbefed; }
+.room-calendar-events time, .room-calendar-events span, .calendar-empty { color: var(--muted); }
+.calendar-reopen {
+  min-height: 36px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: .79rem;
+}
+.activity-event { text-transform: capitalize; }
+.report-dates, .report-explainer { color: var(--muted); font-size: .88rem; }
+.report-explainer { margin-top: 12px; }
+.report-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 12px 0 20px; }
+.report-summary div { padding: 13px 15px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+.report-summary dt { color: var(--muted); font-size: .84rem; }
+.report-summary dd { margin: 5px 0 0; color: var(--forest); font-size: 1.25rem; font-weight: 690; }
+.report-table { min-width: 670px; font-size: .88rem; }
+.report-table th, .report-table td { padding: 12px; border-top: 1px solid var(--line); }
+.workspace-links { display: flex; flex-wrap: wrap; gap: 5px 17px; margin: 0 0 16px; }
+.workspace-links a, .booking-row-links a {
+  color: var(--forest);
+  text-underline-offset: 3px;
+  font-size: .88rem;
+  font-weight: 640;
+}
+.booking-row-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+.text-action {
+  color: var(--forest);
+  font-size: .86rem;
+  font-weight: 640;
+  text-underline-offset: 3px;
+}
+.review-row-actions { display: grid; justify-items: end; gap: 7px; }
+.calendar-waitlist { display: inline-block; margin-top: 12px; }
+@media (max-width: 700px) {
+  .review-row-actions { justify-items: start; }
+}

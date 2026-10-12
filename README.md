@@ -30,13 +30,36 @@ npm run db:grant-admin -- reviewer@example.com
 
 Use separate browser profiles to request a room as a member and approve it as the reviewer. Reviewers see pending requests and conflicts under **Pending**, with previous decisions under **Reviewed**. Members see decisions under **My bookings**. Cancelling an approved booking before it starts frees the time.
 
+## What to try
+
+| Member | Workspace coordinator |
+| --- | --- |
+| Request a single room or preview a weekly series. A series lists conflicting dates before it is submitted, and each pending occurrence can be edited. | Use the weekly calendar to filter by room, capacity and state. Block rooms for maintenance, and review or reopen blocks. |
+| Accept or decline an alternative room or time. A proposal only becomes a booking when the member accepts it and the new interval is still free. | Suggest an equivalent room or another time from the approval queue. Review earlier decisions and the activity log. |
+| Check in to an approved booking, record departure, or join the waitlist for a booked time. | Open **Reports** for reserved hours, observed usage and no-shows. The denominator excludes closures. |
+| Open **Notifications** and download an iCalendar invitation for a confirmed booking. | The job runner releases no-shows, makes expiring waitlist offers and delivers queued notifications when email is configured. |
+
+A good demo is to submit two overlapping requests, approve one, and send an alternative to the other member. Accept it in a separate member session, then find both reservations in the calendar and their decisions in **Activity**.
+
+## Job runner
+
+Run the following alongside the development server for automatic check-in deadlines, waitlist offers and notification processing:
+
+```sh
+npm run jobs:watch
+```
+
+On a hosted deployment, schedule `npm run jobs:run` once a minute. Check-in opens 10 minutes before a booking starts and closes 10 minutes after. A missed check-in releases the room. A waitlist offer expires after up to 10 minutes or when its proposed time starts, whichever comes first. The database checks availability again on acceptance.
+
+Notifications default to `SLOTBOOK_EMAIL_PROVIDER=preview` and appear in the member inbox. For optional email delivery, set the provider to `resend` with `RESEND_API_KEY`, a verified `SLOTBOOK_EMAIL_FROM`, and the deployment's `BETTER_AUTH_URL`. Use a production database with the intended recipients: enabling email also enables delivery for eligible queued messages in that database.
+
 ## Booking rules
 
 The workspace is open weekdays from 09:00 to 18:00 in `Europe/Bucharest`. Members can request 30, 60 or 90 minutes up to 30 days ahead. Pending requests leave the time available.
 
-[PostgreSQL](db/migrations/002_booking_requests.sql) enforces one approved booking per room and time using a partial GiST exclusion constraint. If two reviewers approve overlapping requests at the same time, one approval succeeds and the other request stays pending. Half-open intervals allow back-to-back bookings.
+[PostgreSQL](db/migrations/004_workspace_operations.sql) uses a shared occupancy constraint for approved bookings and closures. Half-open intervals allow back-to-back bookings. When two writes compete for the same interval, at most one occupies the room. Server actions validate submissions and check roles. Member actions and calendar downloads are scoped to the signed-in member.
 
-Server actions validate submissions and check roles. Members can read and cancel only their own bookings. The demo models one workspace and uses email and password sign-in.
+Reports count time from check-in or the scheduled start, whichever is later, until check-out or the scheduled end. A booking with recorded check-in but no check-out uses the scheduled end as an estimate.
 
 ## Checks
 
@@ -50,4 +73,4 @@ npm run test:e2e
 npm run build
 ```
 
-The PostgreSQL test covers concurrent approvals and booking ownership. The Chromium suite exercises the member and reviewer workflow, cancellation and keyboard navigation on mobile. [GitHub Actions](.github/workflows/ci.yml) runs both suites with a local PostgreSQL service.
+The PostgreSQL tests cover concurrent approvals and closures, alternatives, recurrence, attendance, waitlists, notification retries and utilization. The Chromium suite exercises the member and reviewer workflow, iCalendar authorization and mobile navigation. [GitHub Actions](.github/workflows/ci.yml) runs both suites with a local PostgreSQL service.

@@ -23,16 +23,26 @@ export default async function BookingsPage({ searchParams }: {
         <h1>My bookings</h1>
         <Link className="button primary" href="/">Book a room</Link>
       </div>
+      <nav className="workspace-links" aria-label="Booking tools">
+        <Link href="/bookings/check-in">Check-in</Link>
+        <Link href="/bookings/alternatives">Alternatives</Link>
+        <Link href="/bookings/recurring">Recurring requests</Link>
+        <Link href="/bookings/waitlist">Waitlist</Link>
+        <Link href="/bookings/notifications">Notifications</Link>
+      </nav>
       {message && <p className="notice success" role="status">{message}</p>}
       <section className="paper listings" aria-labelledby="requests-heading">
         <div className="panel-title"><h2 id="requests-heading">Booking history</h2></div>
         {bookings.length ? (
           <ul className="booking-list">
             {bookings.map((booking) => (
-              <BookingRow key={booking.id} booking={booking}>
-                {booking.start > now && (booking.status === "pending" || booking.status === "approved") && (
-                  <CancelForm id={booking.id} status={booking.status} />
-                )}
+              <BookingRow key={booking.id} booking={booking} activity={booking.noShow ? "Released after missed check-in." : undefined}>
+                <div className="booking-row-links">
+                  {booking.hasCalendar && <a href={`/bookings/${booking.id}/calendar`}>Calendar invite</a>}
+                  {booking.start > now && (booking.status === "pending" || booking.status === "approved") && (
+                    <CancelForm id={booking.id} status={booking.status} />
+                  )}
+                </div>
               </BookingRow>
             ))}
           </ul>

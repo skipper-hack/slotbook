@@ -6,7 +6,11 @@ import { usePathname } from "next/navigation";
 export function HeaderLinks({ admin }: { admin: boolean }) {
   const path = usePathname();
   const items = admin
-    ? [{ href: "/admin", label: "Review requests" }]
+    ? [
+        { href: "/admin", label: "Review requests" },
+        { href: "/admin/calendar", label: "Calendar" },
+        { href: "/admin/reports", label: "Reports" },
+      ]
     : [
         { href: "/", label: "Book a room" },
         { href: "/bookings", label: "My bookings" },

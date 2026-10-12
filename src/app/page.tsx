@@ -6,7 +6,7 @@ import { approvedIntervals, listRooms } from "@/lib/bookings";
 import { currentMember } from "@/lib/member";
 import { workspace } from "@/lib/workspace";
 import {
-  dayBounds, durations, hourLabel, openingSlots, parseDate, withinBookingWindow,
+  dayBounds, durations, hourLabel, openingSlots, parseDate, requestInterval, withinBookingWindow,
   workspaceDate, workspaceHoursLabel,
 } from "@/lib/schedule";
 import { RequestForm } from "@/components/booking-forms";
@@ -197,6 +197,12 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
               )}
             </div>
             {!count && <p className="availability-note">No times available. Try another date or room.</p>}
+            {slots.some(({ time, available }) => !available && requestInterval(day, time, duration, now)) && (
+              <Link
+                className="text-action calendar-waitlist"
+                href={`/bookings/waitlist?${new URLSearchParams({ room: room.slug, date: day.toString(), duration: String(duration) })}`}
+              >Join the waitlist for a booked time</Link>
+            )}
           </div>
         </section>
       </div>

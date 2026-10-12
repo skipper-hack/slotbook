@@ -21,6 +21,8 @@ function refreshBookingPages() {
   revalidatePath("/");
   revalidatePath("/bookings");
   revalidatePath("/admin");
+  revalidatePath("/admin/calendar");
+  revalidatePath("/admin/activity");
 }
 
 export async function submitRequest(_previous: FormState, data: FormData): Promise<FormState> {
@@ -68,7 +70,7 @@ export async function reviewRequest(_previous: FormState, data: FormData): Promi
 
   const result = await decideRequest(id.data, admin.id, decision.data);
   if (result === "overlap") {
-    return { error: "An approved booking overlaps this time. Decline this request or review it later." };
+    return { error: "This time overlaps a booking or room closure. Suggest another time or decline the request." };
   }
   if (result === "unavailable") return { error: "This request is no longer awaiting a decision." };
 

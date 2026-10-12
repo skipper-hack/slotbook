@@ -51,7 +51,7 @@ export function ReviewForm({ id, conflict }: { id: string; conflict: boolean }) 
   return (
     <form action={action} className="row-form">
       <input type="hidden" name="id" value={id} />
-      {conflict && <p className="review-conflict" id={conflictLabel}>Overlaps an approved booking</p>}
+      {conflict && <p className="review-conflict" id={conflictLabel}>Overlaps a booking or room closure</p>}
       <div className="review-buttons">
         <button className="button secondary small" name="decision" value="declined" disabled={pending}>
           Decline

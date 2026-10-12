@@ -29,8 +29,8 @@ export async function requireBookingMember(returnTo: string) {
   return member;
 }
 
-export async function requireAdmin() {
-  const member = await requireMember("/admin");
+export async function requireAdmin(returnTo = "/admin") {
+  const member = await requireMember(returnTo);
   if (!member.admin) redirect("/bookings");
   return member;
 }
@@ -42,7 +42,13 @@ export function safeReturnTo(value: string | string[] | undefined) {
 
   const origin = "https://slotbook.invalid";
   const target = new URL(value, origin);
-  return target.origin === origin && ["/", "/bookings", "/admin"].includes(target.pathname)
+  const destinations = new Set([
+    "/", "/bookings", "/bookings/alternatives", "/bookings/recurring",
+    "/bookings/check-in", "/bookings/waitlist", "/bookings/notifications",
+    "/admin", "/admin/calendar", "/admin/reports", "/admin/activity",
+  ]);
+  const bookingDetail = /^\/(?:admin\/alternatives|bookings\/recurring)\/[0-9a-f-]{36}$/.test(target.pathname);
+  return target.origin === origin && (destinations.has(target.pathname) || bookingDetail)
     ? target.pathname + target.search
     : "/";
 }

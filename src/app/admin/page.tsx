@@ -16,6 +16,7 @@ export default async function AdminPage({ searchParams }: {
   const reviewed = query.view === "reviewed";
   const message = query.notice === "approved" ? "Booking approved."
     : query.notice === "declined" ? "Request declined."
+    : query.notice === "alternative" ? "Alternative sent."
     : "";
 
   const rows = reviewed
@@ -29,7 +30,12 @@ export default async function AdminPage({ searchParams }: {
       ))
     : (await reviewQueue()).map((booking) => (
         <BookingRow key={booking.id} booking={booking} review="pending">
-          <ReviewForm id={booking.id} conflict={booking.conflict} />
+          <div className="review-row-actions">
+            <ReviewForm id={booking.id} conflict={booking.conflict} />
+            <Link href={`/admin/alternatives/${booking.id}`} className="text-action">
+              {booking.hasAlternative ? "Alternative pending" : "Suggest alternative"}
+            </Link>
+          </div>
         </BookingRow>
       ));
 
@@ -42,6 +48,7 @@ export default async function AdminPage({ searchParams }: {
       <nav className="view-tabs" aria-label="Request views">
         <Link href="/admin" aria-current={reviewed ? undefined : "page"}>Pending</Link>
         <Link href="/admin?view=reviewed" aria-current={reviewed ? "page" : undefined}>Reviewed</Link>
+        <Link href="/admin/activity">Activity</Link>
       </nav>
       {message && <p className="notice success" role="status">{message}</p>}
       <section className="paper listings" aria-labelledby="queue-heading">
