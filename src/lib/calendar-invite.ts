@@ -1,5 +1,3 @@
-import { workspace } from "./workspace";
-
 export type BookingCalendar = {
   id: string;
   summary: string;
@@ -42,7 +40,7 @@ export function bookingCalendar(event: BookingCalendar) {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Furnir Coworking//Slotbook//EN",
+    "PRODID:-//Slotbook//Room Booking//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:booking-${event.id}@slotbook.local`,
@@ -52,7 +50,7 @@ export function bookingCalendar(event: BookingCalendar) {
     `DTEND:${dateTime(event.end)}`,
     `SEQUENCE:${event.sequence}`,
     `SUMMARY:${escapeText(event.summary)}`,
-    `LOCATION:${escapeText(`${event.location}, ${workspace.name}`)}`,
+    `LOCATION:${escapeText(event.location)}`,
     `STATUS:${event.status}`,
     "END:VEVENT",
     "END:VCALENDAR",

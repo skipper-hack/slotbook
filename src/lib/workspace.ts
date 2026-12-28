@@ -1,5 +1,5 @@
 export const workspace = {
-  name: "Furnir Coworking",
+  name: "Slotbook",
   timeZone: "Europe/Bucharest",
   timeZoneLabel: "Bucharest time",
 };

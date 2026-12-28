@@ -57,7 +57,7 @@ test("a member requests a room, an administrator approves, and the member sees t
     await expect(adminPage).toHaveURL(/\/admin$/);
     const navigation = adminPage.getByRole("navigation", { name: "Main navigation" });
     await expect(navigation.getByRole("link")).toHaveText(["Review requests", "Calendar", "Reports"]);
-    await expect(adminPage.getByRole("link", { name: "Furnir Coworking" })).toHaveAttribute("href", "/admin");
+    await expect(adminPage.getByRole("link", { name: "Slotbook" })).toHaveAttribute("href", "/admin");
 
     await navigation.getByRole("link", { name: "Calendar", exact: true }).click();
     await expect(adminPage.getByRole("heading", { name: "Room calendar" })).toBeVisible();

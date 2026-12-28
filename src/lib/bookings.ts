@@ -3,6 +3,7 @@ import { db } from "./database";
 export type Room = {
   slug: string;
   name: string;
+  description: string;
   floor: string;
   capacity: number;
   amenities: string[];
@@ -28,7 +29,7 @@ const bookingColumns = `
 
 export async function listRooms() {
   const result = await db.query<Room>(
-    "SELECT slug, name, floor, capacity, amenities FROM rooms ORDER BY name",
+    "SELECT slug, name, description, floor, capacity, amenities FROM rooms ORDER BY name",
   );
   return result.rows;
 }

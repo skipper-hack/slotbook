@@ -1,6 +1,6 @@
 # Slotbook
 
-A room-booking app for Furnir Coworking, a fictional workspace in Bucharest. Members can compare available times and request a room. Workspace coordinators handle approvals and review past decisions. Built with Next.js, TypeScript, PostgreSQL and Better Auth.
+A room-booking app for shared workspaces. Members can compare available times and request a room. Workspace coordinators handle approvals and review past decisions. Built with Next.js, TypeScript, PostgreSQL and Better Auth.
 
 ![Room list and availability calendar](docs/room-finder.webp)
 

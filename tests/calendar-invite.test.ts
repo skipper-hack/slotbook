@@ -33,6 +33,6 @@ test("folds UTF-8 lines without splitting characters and escapes user text", () 
   assert.ok(exported.includes("\r\n "));
   assert.ok(exported.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
   assert.ok(unfolded.includes("SUMMARY:Planning\\; forecast\\, and notes\\nSTATUS:OTHER Șură "));
-  assert.ok(unfolded.includes("LOCATION:Meeting room \\\\ East\\, Furnir Coworking"));
+  assert.ok(unfolded.includes("LOCATION:Meeting room \\\\ East"));
   assert.equal(unfolded.includes("\r\nSTATUS:OTHER"), false);
 });
